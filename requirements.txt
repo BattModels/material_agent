@@ -213,7 +213,9 @@ scipy==1.17.0
 seaborn==0.13.2
 secretstorage==3.5.0
 selectolax==0.4.6
-setuptools==84.0.0
+# autocat imports pkg_resources, dropped in setuptools 81. See pyproject.toml
+# and el9_migration/venv_driver-requirements.txt (the authoritative freeze).
+setuptools==65.5.0
 sgmllib3k==1.0.0
 shellingham==1.5.4
 six==1.17.0
