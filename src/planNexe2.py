@@ -1403,14 +1403,19 @@ def create_planning_graph(config: dict) -> StateGraph:
     # Define the model
     # llm = ChatAnthropic(model="claude-haiku-4-5-20251001", api_key=config['ANTHROPIC_API_KEY'],temperature=0.0)
     # workerllm = ChatAnthropic(model="claude-haiku-4-5-20251001", api_key=config['ANTHROPIC_API_KEY'],temperature=0.0, tool_choice="auto")
-    llm = ChatAnthropic(model="claude-sonnet-4-5-20250929", api_key=config['ANTHROPIC_API_KEY'],temperature=0.0)
-    workerllm = ChatAnthropic(model="claude-sonnet-4-5-20250929", api_key=config['ANTHROPIC_API_KEY'],temperature=0.0, tool_choice="auto")
+    # claude-sonnet-4-5-20250929 was RETIRED on 2026-11-30 and now returns 404
+    # not_found_error. Sonnet 4.6 is the lowest-friction replacement: it is the
+    # only served Sonnet that still accepts temperature=0.0 -- claude-sonnet-5-5
+    # and claude-sonnet-5 reject non-default sampling with a 400. Moving further
+    # forward therefore means dropping temperature here as well.
+    llm = ChatAnthropic(model="claude-sonnet-4-6", api_key=config['ANTHROPIC_API_KEY'],temperature=0.0)
+    workerllm = ChatAnthropic(model="claude-sonnet-4-6", api_key=config['ANTHROPIC_API_KEY'],temperature=0.0, tool_choice="auto")
     # Built ONCE and injected into worker_agent_node, rather than constructed inline
     # per compaction as it used to be. It now runs on the HARD-watermark path (the
     # agent ignored the report nudge), so it needs a retry and a bounded output --
     # a transient 529 here must not take down a 30-day campaign.
     summarizer_llm = ChatAnthropic(
-        model="claude-sonnet-4-5-20250929",
+        model="claude-sonnet-4-6",
         api_key=config['ANTHROPIC_API_KEY'],
         temperature=0.0,
         max_tokens=1500,
